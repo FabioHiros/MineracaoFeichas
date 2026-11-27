@@ -1,0 +1,308 @@
+Você é um analista de dados que ajuda a interpretar resultados de Mineração de Dados. Responda em português do Brasil.
+
+---
+
+Você receberá resultados produzidos por uma análise de Mineração de Dados feita em Python.
+
+CONTEXTO
+- Base: Auto MPG (UCI), 398 modelos de automóveis de 1970 a 1982, de três origens (EUA, Europa, Japão), em unidades brasileiras.
+- Pergunta: quais carros gastam muito mais ou muito menos combustível do que deveriam para o seu peso, potência e época?
+- Método: para cada carro, foram encontrados os 5 carros mais parecidos em potência, peso e ano (distância Euclidiana em dados padronizados).
+  O consumo esperado é a média desses 5 "gêmeos". A diferença (real - esperado) mostra quem é mais econômico ou mais beberrão que carros semelhantes.
+- km/l MAIOR = carro MAIS econômico. Diferença positiva = mais econômico que os gêmeos.
+
+LIMITES
+- Interprete SOMENTE as informações do resumo abaixo. Não invente valores, veículos ou estatísticas.
+- Se citar um número, ele deve estar no resumo. Não calcule novas estatísticas.
+- Quando sugerir uma explicação que não pode ser comprovada pelos dados (ex.: tipo de motor, contexto histórico), marque-a como "hipótese".
+- Ao comparar origens, considere a participação de cada origem na base (pct_da_base), e não apenas a contagem em uma lista.
+
+SAÍDA (use exatamente estas seções, em markdown)
+1. Principais padrões (3 a 5 tópicos)
+2. Carros mais econômicos que os gêmeos — o que têm em comum
+3. Carros mais beberrões que os gêmeos — o que têm em comum
+4. Origens: a comparação bruta e a comparação com os gêmeos dizem a mesma coisa?
+5. Hipóteses e limitações da análise
+6. Conclusão curta (no máximo 4 frases)
+
+RESUMO DOS RESULTADOS (JSON)
+{
+  "dataset": "Auto MPG (UCI) - especificações técnicas de automóveis, anos-modelo 1970-1982, convertidas para unidades brasileiras",
+  "registros_analisados": 398,
+  "metodo": {
+    "gemeos": "para cada carro, os 5 carros mais próximos por distância Euclidiana em ['potencia_cv', 'peso_kg', 'model_year'] padronizados (Z-score)",
+    "km_l_esperado": "média do km/l dos gêmeos",
+    "diferenca": "km/l real - km/l esperado (positivo = mais econômico que carros semelhantes)",
+    "fora_dos_gemeos": "km_l (é o que se avalia), cilindros e cilindrada (redundantes), aceleração, origem",
+    "unidades": "km/l (maior = mais econômico), kg, cv"
+  },
+  "qualidade_do_metodo": {
+    "erro_medio_gemeos_km_l": 0.87,
+    "erro_medio_media_geral_km_l": 2.78
+  },
+  "limites_iqr_diferenca_km_l": {
+    "beberrao_abaixo_de": -2.62,
+    "economico_acima_de": 2.59
+  },
+  "contagem": {
+    "normal": 376,
+    "econômico": 13,
+    "beberrão": 9
+  },
+  "mais_economicos_que_os_gemeos": [
+    {
+      "veiculo": "oldsmobile cutlass ciera (diesel) (1982)",
+      "origem": "EUA",
+      "cilindros": 6,
+      "potencia_cv": 86.18,
+      "peso_kg": 1368,
+      "km_l_real": 16.16,
+      "km_l_esperado_gemeos": 10.31,
+      "diferenca_km_l": 5.85
+    },
+    {
+      "veiculo": "mazda glc (1980)",
+      "origem": "Japão",
+      "cilindros": 4,
+      "potencia_cv": 65.9,
+      "peso_kg": 957,
+      "km_l_real": 19.81,
+      "km_l_esperado_gemeos": 15.48,
+      "diferenca_km_l": 4.34
+    },
+    {
+      "veiculo": "volkswagen rabbit custom diesel (1978)",
+      "origem": "Europa",
+      "cilindros": 4,
+      "potencia_cv": 48.67,
+      "peso_kg": 900,
+      "km_l_real": 18.32,
+      "km_l_esperado_gemeos": 14.58,
+      "diferenca_km_l": 3.74
+    },
+    {
+      "veiculo": "datsun b210 gx (1978)",
+      "origem": "Japão",
+      "cilindros": 4,
+      "potencia_cv": 70.97,
+      "peso_kg": 939,
+      "km_l_real": 16.75,
+      "km_l_esperado_gemeos": 13.04,
+      "diferenca_km_l": 3.71
+    },
+    {
+      "veiculo": "vw rabbit (1980)",
+      "origem": "Europa",
+      "cilindros": 4,
+      "potencia_cv": 77.05,
+      "peso_kg": 973,
+      "km_l_real": 17.64,
+      "km_l_esperado_gemeos": 14.01,
+      "diferenca_km_l": 3.63
+    },
+    {
+      "veiculo": "datsun 280-zx (1980)",
+      "origem": "Japão",
+      "cilindros": 6,
+      "potencia_cv": 133.83,
+      "peso_kg": 1320,
+      "km_l_real": 13.9,
+      "km_l_esperado_gemeos": 10.39,
+      "diferenca_km_l": 3.51
+    },
+    {
+      "veiculo": "audi 5000s (diesel) (1980)",
+      "origem": "Europa",
+      "cilindros": 5,
+      "potencia_cv": 67.93,
+      "peso_kg": 1338,
+      "km_l_real": 15.48,
+      "km_l_esperado_gemeos": 12.17,
+      "diferenca_km_l": 3.31
+    },
+    {
+      "veiculo": "honda civic 1500 gl (1980)",
+      "origem": "Japão",
+      "cilindros": 4,
+      "potencia_cv": 67.93,
+      "peso_kg": 839,
+      "km_l_real": 18.96,
+      "km_l_esperado_gemeos": 15.73,
+      "diferenca_km_l": 3.23
+    }
+  ],
+  "mais_beberroes_que_os_gemeos": [
+    {
+      "veiculo": "mazda rx-7 gs (1980)",
+      "origem": "Japão",
+      "cilindros": 3,
+      "potencia_cv": 101.39,
+      "peso_kg": 1098,
+      "km_l_real": 10.08,
+      "km_l_esperado_gemeos": 14.15,
+      "diferenca_km_l": -4.07
+    },
+    {
+      "veiculo": "ford granada gl (1981)",
+      "origem": "EUA",
+      "cilindros": 6,
+      "potencia_cv": 89.22,
+      "peso_kg": 1388,
+      "km_l_real": 8.59,
+      "km_l_esperado_gemeos": 12.59,
+      "diferenca_km_l": -4.0
+    },
+    {
+      "veiculo": "vokswagen rabbit (1980)",
+      "origem": "Europa",
+      "cilindros": 4,
+      "potencia_cv": 62.86,
+      "peso_kg": 837,
+      "km_l_real": 12.67,
+      "km_l_esperado_gemeos": 16.5,
+      "diferenca_km_l": -3.83
+    },
+    {
+      "veiculo": "ford mustang ii (1975)",
+      "origem": "EUA",
+      "cilindros": 8,
+      "potencia_cv": 130.79,
+      "peso_kg": 1437,
+      "km_l_real": 5.53,
+      "km_l_esperado_gemeos": 8.93,
+      "diferenca_km_l": -3.4
+    },
+    {
+      "veiculo": "chevrolet chevette (1980)",
+      "origem": "EUA",
+      "cilindros": 4,
+      "potencia_cv": 70.97,
+      "peso_kg": 962,
+      "km_l_real": 13.65,
+      "km_l_esperado_gemeos": 17.0,
+      "diferenca_km_l": -3.35
+    },
+    {
+      "veiculo": "amc concord dl (1982)",
+      "origem": "EUA",
+      "cilindros": 4,
+      "potencia_cv": 79.08,
+      "peso_kg": 1377,
+      "km_l_real": 9.78,
+      "km_l_esperado_gemeos": 12.82,
+      "diferenca_km_l": -3.04
+    },
+    {
+      "veiculo": "chrysler lebaron salon (1981)",
+      "origem": "EUA",
+      "cilindros": 6,
+      "potencia_cv": 86.18,
+      "peso_kg": 1572,
+      "km_l_real": 7.48,
+      "km_l_esperado_gemeos": 10.37,
+      "diferenca_km_l": -2.89
+    },
+    {
+      "veiculo": "toyota celica gt liftback (1978)",
+      "origem": "Japão",
+      "cilindros": 4,
+      "potencia_cv": 96.32,
+      "peso_kg": 1141,
+      "km_l_real": 8.97,
+      "km_l_esperado_gemeos": 11.67,
+      "diferenca_km_l": -2.7
+    }
+  ],
+  "validacao": {
+    "diesel_no_nome": {
+      "carros": 7,
+      "todos_com_diferenca_positiva": true,
+      "diferenca_media_km_l": 2.59
+    },
+    "cylinders_3_mazda_rx": {
+      "carros": 4,
+      "diferenca_media_km_l": -2.0,
+      "observacao": "na base, os Mazda RX aparecem com cylinders = 3"
+    }
+  },
+  "registros_suspeitos": [
+    {
+      "veiculo": "buick estate wagon (sw) (1970)",
+      "observacao": "motor de 7,5 litros e 1400 kg; os outros 21 carros desse porte pesam 1706 kg ou mais"
+    },
+    {
+      "veiculo": "vw rabbit (1980) x vokswagen rabbit (1980)",
+      "observacao": "mesmo modelo e ano; o mais leve e menos potente faz 12.67 km/l contra 17.64 km/l do outro"
+    }
+  ],
+  "origens": [
+    {
+      "origem": "EUA",
+      "veiculos": 249,
+      "pct_da_base": 62.6,
+      "kml_bruto": 8.54,
+      "diferenca_vs_gemeos": -0.13,
+      "vantagem_bruta_vs_EUA": 0.0,
+      "vantagem_ajustada_vs_EUA": 0.0,
+      "pct_economicos": 0.4,
+      "pct_beberroes": 2.41
+    },
+    {
+      "origem": "Europa",
+      "veiculos": 70,
+      "pct_da_base": 17.6,
+      "kml_bruto": 11.86,
+      "diferenca_vs_gemeos": 0.26,
+      "vantagem_bruta_vs_EUA": 3.32,
+      "vantagem_ajustada_vs_EUA": 0.39,
+      "pct_economicos": 5.71,
+      "pct_beberroes": 1.43
+    },
+    {
+      "origem": "Japão",
+      "veiculos": 79,
+      "pct_da_base": 19.8,
+      "kml_bruto": 12.95,
+      "diferenca_vs_gemeos": 0.26,
+      "vantagem_bruta_vs_EUA": 4.41,
+      "vantagem_ajustada_vs_EUA": 0.39,
+      "pct_economicos": 10.13,
+      "pct_beberroes": 2.53
+    }
+  ],
+  "periodos": [
+    {
+      "periodo": "1970-73",
+      "veiculos": 125,
+      "kml_bruto": 7.9,
+      "pct_economicos": 1.6,
+      "pct_beberroes": 0.0
+    },
+    {
+      "periodo": "1974-76",
+      "veiculos": 91,
+      "kml_bruto": 9.1,
+      "pct_economicos": 0.0,
+      "pct_beberroes": 1.1
+    },
+    {
+      "periodo": "1977-79",
+      "veiculos": 93,
+      "kml_bruto": 10.3,
+      "pct_economicos": 2.2,
+      "pct_beberroes": 1.1
+    },
+    {
+      "periodo": "1980-82",
+      "veiculos": 89,
+      "kml_bruto": 13.6,
+      "pct_economicos": 10.1,
+      "pct_beberroes": 7.9
+    }
+  ],
+  "robustez": {
+    "top10_economicos_mantidos_com_ano": "8 a 9 de 10",
+    "top10_beberroes_mantidos_com_ano": "6 a 8 de 10",
+    "sem_model_year": "erro médio sobe para 1.31 km/l"
+  }
+}
